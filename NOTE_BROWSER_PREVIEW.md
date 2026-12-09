@@ -21,7 +21,8 @@ which confirms the host is the UI pane, not a headless browser.
 
 - t3-code server (runs the agent): `http://127.0.0.1:3773`
   (serves both the MCP endpoint and the web UI)
-- Vite dev server for this app: `http://localhost:5173`
+- Vite dev server for this app: `http://localhost:$DEV_PORT`. The port is
+  different for each worktree. Run `mise run ports` to see it.
 
 ## Setup so the agent can see & click the app
 
@@ -29,10 +30,10 @@ which confirms the host is the UI pane, not a headless browser.
 2. Open its **Preview panel** (the built-in browser pane). This registers the
    automation host.
 3. Tell the agent it's open. It then calls
-   `preview_open` → `preview_navigate` to `localhost:5173` →
+   `preview_open` → `preview_navigate` to `localhost:$DEV_PORT` (use the real number from `mise run ports`) →
    `preview_snapshot` / `preview_click` / `preview_type` to drive the app.
 
-Make sure the dev server is running first: `pnpm dev`.
+Make sure the dev server is running first: `mise run dev`.
 
 ## Fallbacks (no preview pane)
 
