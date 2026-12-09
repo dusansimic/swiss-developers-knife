@@ -41,7 +41,14 @@ Run tasks with `mise run <task>`. Use `mise tasks ls` to see all of them.
 | `mise run lint`         | Biome check (no writes)         |
 | `mise run check`        | Biome check + auto-fix          |
 | `mise run format`       | Biome format (write)            |
-| `mise run ci`           | Lint and build (same as CI)     |
+| `mise run ci`           | Lint, build and test (as in CI) |
+| `mise run test`         | Unit and integration tests      |
+| `mise run test:unit`    | Unit tests only                 |
+| `mise run test:integration` | Integration tests only      |
+| `mise run test:watch`   | Tests in watch mode             |
+| `mise run test:coverage`| Tests with coverage report      |
+| `mise run e2e:install`  | Install Playwright Chromium     |
+| `mise run test:e2e`     | Playwright e2e tests            |
 | `mise run ports`        | Show the URLs for this worktree |
 | `mise run words:verify` | Verify Serbian words            |
 
@@ -58,6 +65,7 @@ between 20000 and 64900):
 | ---------------- | -------------------- |
 | `DEV_PORT`       | Vite dev server      |
 | `PREVIEW_PORT`   | Vite preview         |
+| `E2E_PORT`       | Playwright web server |
 | `CONTAINER_PORT` | nginx container      |
 
 Run `mise run ports` to see the URLs for the current worktree.
@@ -68,6 +76,18 @@ To use other values, create `mise.local.toml` (it is ignored by git):
 [env]
 DEV_PORT = "5173"
 ```
+
+## Testing
+
+- **Unit tests** (`src/**/*.test.ts`) run in Node with Vitest.
+- **Integration tests** (`src/**/*.test.tsx`) run in jsdom with Testing Library.
+  Use `renderWithProviders` from `src/test/render.tsx`.
+- **E2E tests** (`e2e/*.spec.ts`) run in Chromium with Playwright against the
+  production build.
+
+Run `mise run test` for unit and integration tests. For e2e, run
+`mise run e2e:install` one time, then `mise run test:e2e`. Coverage output goes
+to `coverage/`. Test runs leave two CPU cores free.
 
 ## Container
 

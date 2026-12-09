@@ -73,6 +73,29 @@ const FooTool = lazy(() =>
 The router (`src/App.tsx`) already wraps every tool route in `<Suspense>`, so
 nothing else changes when adding a tool — just follow the `lazy(...)` form.
 
+## Testing
+
+- **Unit tests**: `src/**/*.test.ts`, next to the file they test
+  (`src/lib/foo.ts` -> `src/lib/foo.test.ts`). They run in Node.
+- **Integration tests**: `src/**/*.test.tsx`, next to the component or page
+  (`src/pages/tools/foo.tsx` -> `src/pages/tools/foo.test.tsx`). They run in
+  jsdom. Use `renderWithProviders(ui, { route })` from `@/test/render`. It
+  returns the Testing Library result and a `user` from `userEvent.setup()`.
+  `src/test/setup.ts` adds jest-dom matchers and jsdom stubs (matchMedia,
+  ResizeObserver, IntersectionObserver, scrollIntoView, pointer capture,
+  clipboard).
+- `userEvent.setup()` replaces `navigator.clipboard`. To check a copy, spy
+  after render: `vi.spyOn(navigator.clipboard, 'writeText')`.
+- New tools also need an entry in `e2e/tools.ts` (`id`, `name`, `path`,
+  `heading`). `src/lib/tools-e2e-sync.test.ts` fails when the lists differ.
+- **E2E tests**: `e2e/*.spec.ts` (Playwright, Chromium). They run against the
+  production build on `$E2E_PORT`. Run them with `mise run test:e2e`.
+- Every new tool needs a page test (`.test.tsx`) and an entry in
+  `e2e/tools.ts` plus an e2e flow.
+- Use `import { describe, it, expect } from 'vitest'`. Do not use globals.
+- Tasks: `mise run test`, `test:unit`, `test:integration`, `test:coverage`,
+  `test:e2e`.
+
 ## Committing
 
 When the Lord asks to commit code:
