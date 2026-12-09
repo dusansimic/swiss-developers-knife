@@ -24,3 +24,9 @@ mise.*.local.toml
 *.njsproj
 *.sln
 *.sw?
+
+# Test output
+coverage/
+playwright-report/
+test-results/
+blob-report/
