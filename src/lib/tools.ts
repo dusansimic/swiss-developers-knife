@@ -19,6 +19,7 @@ import {
   Sigma,
   Vote,
   Waypoints,
+  Zap,
 } from 'lucide-react'
 import { type ComponentType, type LazyExoticComponent, lazy } from 'react'
 
@@ -103,6 +104,11 @@ const LicensesTool = lazy(() =>
 )
 const VcardTool = lazy(() =>
   import('@/pages/tools/vcard').then((m) => ({ default: m.VcardTool })),
+)
+const ElectricityCostTool = lazy(() =>
+  import('@/pages/tools/electricity-cost').then((m) => ({
+    default: m.ElectricityCostTool,
+  })),
 )
 
 /**
@@ -286,5 +292,13 @@ export const tools: Tool[] = [
       'Generate a contact vCard with a downloadable file and QR code.',
     icon: Contact,
     component: VcardTool,
+  },
+  {
+    id: 'electricity-cost',
+    name: 'Electricity Cost',
+    path: '/tools/electricity-cost',
+    description: 'Estimate device energy use and cost at Serbian EPS prices.',
+    icon: Zap,
+    component: ElectricityCostTool,
   },
 ]
