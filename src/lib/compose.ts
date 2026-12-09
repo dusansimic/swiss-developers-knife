@@ -169,6 +169,10 @@ function parseMount(entry: unknown): ComposeMount {
   }
   const raw = String(entry)
   const parts = raw.split(':')
+  // Windows drive path (`C:\data`): rejoin the drive letter with its path.
+  if (/^[A-Za-z]:[\\/]/.test(raw)) {
+    parts.splice(0, 2, `${parts[0]}:${parts[1]}`)
+  }
   // Anonymous volume: single path inside container.
   if (parts.length === 1) {
     return { kind: 'volume', target: parts[0], readOnly: false, raw }

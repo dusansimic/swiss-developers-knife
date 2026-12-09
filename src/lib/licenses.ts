@@ -34,7 +34,7 @@ const NAME_PLACEHOLDER = '<name>'
 export function fillLicense(text: string, name: string, year: number): string {
   const owner = name.trim() || NAME_PLACEHOLDER
   return text
-    .replaceAll('<owner>', owner)
-    .replaceAll('<name of author>', owner)
-    .replaceAll('<year>', String(year))
+    .replaceAll('<owner>', () => owner)
+    .replaceAll('<name of author>', () => owner)
+    .replaceAll('<year>', () => String(year))
 }
