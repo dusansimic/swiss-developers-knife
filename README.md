@@ -12,26 +12,75 @@ a self-contained page; a left sidebar lists them all.
 - **React Router** (client-side routing)
 - **Tailwind CSS v4** + **shadcn/ui** components
 - **Biome** for formatting & linting
+- **mise** for tool versions, environment and tasks (Node, pnpm)
 - **Husky** + **lint-staged** pre-commit hooks
 - Burgundy light & dark themes
 
 ## Getting started
 
+Install [mise](https://mise.jdx.dev/), then run:
+
 ```bash
-pnpm install
-pnpm dev
+mise install
+mise run dev
 ```
 
-## Scripts
+`mise install` installs Node and pnpm in the versions from `mise.toml`.
+`mise run dev` installs the packages and starts the dev server.
 
-| Command        | Description                     |
-| -------------- | ------------------------------- |
-| `pnpm dev`     | Start the dev server            |
-| `pnpm build`   | Type-check and build to `dist/` |
-| `pnpm preview` | Preview the production build    |
-| `pnpm lint`    | Biome check (no writes)         |
-| `pnpm check`   | Biome check + auto-fix          |
-| `pnpm format`  | Biome format (write)            |
+## Tasks
+
+Run tasks with `mise run <task>`. Use `mise tasks ls` to see all of them.
+
+| Task                    | Description                     |
+| ----------------------- | ------------------------------- |
+| `mise run install`      | Install packages with pnpm      |
+| `mise run dev`          | Start the dev server            |
+| `mise run build`        | Type-check and build to `dist/` |
+| `mise run preview`      | Preview the production build    |
+| `mise run lint`         | Biome check (no writes)         |
+| `mise run check`        | Biome check + auto-fix          |
+| `mise run format`       | Biome format (write)            |
+| `mise run ci`           | Lint and build (same as CI)     |
+| `mise run ports`        | Show the URLs for this worktree |
+| `mise run words:verify` | Verify Serbian words            |
+
+The `pnpm` scripts (`pnpm dev`, `pnpm build`, `pnpm lint`, ...) still exist
+and work. The mise tasks call them.
+
+## Ports and worktrees
+
+Each worktree gets its own ports, so several worktrees can run at the same
+time. The ports come from a hash of the project path (a block of 100 ports
+between 20000 and 64900):
+
+| Variable         | Use                  |
+| ---------------- | -------------------- |
+| `DEV_PORT`       | Vite dev server      |
+| `PREVIEW_PORT`   | Vite preview         |
+| `CONTAINER_PORT` | nginx container      |
+
+Run `mise run ports` to see the URLs for the current worktree.
+
+To use other values, create `mise.local.toml` (it is ignored by git):
+
+```toml
+[env]
+DEV_PORT = "5173"
+```
+
+## Container
+
+The site can run in an nginx container. The default engine is podman.
+
+| Task                       | Description                            |
+| -------------------------- | -------------------------------------- |
+| `mise run container:build` | Build the site and the image           |
+| `mise run container:up`    | Run the container on `$CONTAINER_PORT` |
+| `mise run container:down`  | Stop and remove the container          |
+| `mise run container:logs`  | Follow the container logs              |
+
+To use Docker, set `CONTAINER_ENGINE = "docker"` in `mise.local.toml`.
 
 ## Adding a tool
 
@@ -41,6 +90,10 @@ pnpm dev
 The sidebar nav link and `/tools/<tool>` route appear automatically.
 
 ## Deployment (GitHub Pages, custom domain)
+
+Pull requests and pushes to `main` run `.github/workflows/ci.yml`
+(`mise run ci`). All workflows set up Node and pnpm with mise through
+`.github/actions/setup`.
 
 Pushing to `main` triggers `.github/workflows/deploy.yml`, which builds the site
 and deploys it to GitHub Pages.

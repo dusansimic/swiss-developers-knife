@@ -22,7 +22,8 @@ adopt it** — see "Evolving the standards" below.
 - **React**: function components + hooks only. No class components.
 - **Imports**: use the `@/*` path alias for anything under `src/` (e.g.
   `@/components/ui/button`). No deep relative `../../` chains.
-- **Package manager**: **pnpm only**. Never use npm or yarn.
+- **Package manager**: **pnpm only** (version provided by mise). Never use npm
+  or yarn.
 - **Formatting & linting**: **Biome** is the single source of truth
   (`pnpm check` / `pnpm lint`). Do not add ESLint or Prettier.
 - **Generated UI**: shadcn primitives live in `src/components/ui/` and are added
@@ -37,6 +38,20 @@ adopt it** — see "Evolving the standards" below.
 - **Commits**: Conventional Commits (`feat:`, `fix:`, `chore:`, …). The
   pre-commit hook runs Biome on staged files via lint-staged; keep it green.
   See "Committing" below for how to split and message commits.
+
+## Tooling & environment (mise)
+
+- **mise** owns the Node and pnpm versions, the environment variables and the
+  tasks (`mise.toml`). **pnpm** owns the JS packages.
+- Run things through `mise run <task>` (`mise tasks ls` lists them), for
+  example `mise run dev`, `mise run ci`, `mise run container:up`.
+- To bump a tool version, edit `mise.toml`, then refresh the lock file with
+  `mise lock`. Commit `mise.lock`.
+- Never add a `packageManager` field or an `.nvmrc` file. mise is the only
+  source of tool versions.
+- Ports are different for each worktree (`DEV_PORT`, `PREVIEW_PORT`,
+  `CONTAINER_PORT`). Never hardcode 5173. Run `mise run ports` to see them.
+  Personal overrides go in `mise.local.toml` (not committed).
 
 ## Adding a new tool (the pattern)
 
