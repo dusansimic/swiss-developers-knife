@@ -1,1 +1,1 @@
-pnpm exec lint-staged
+if command -v mise >/dev/null 2>&1; then mise exec -- pnpm exec lint-staged; else pnpm exec lint-staged; fi
