@@ -22,20 +22,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v6
-
-      - name: Setup Node
-        uses: actions/setup-node@v6
-        with:
-          node-version: 22
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+      - name: Setup tools and dependencies
+        uses: ./.github/actions/setup
 
       - name: Build
-        run: pnpm build
+        run: mise run build
 
       - name: SPA fallback (deep links resolve on refresh)
         run: cp dist/index.html dist/404.html
