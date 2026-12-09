@@ -1,0 +1,96 @@
+[settings]
+lockfile = true
+
+[tools]
+node = "26.14.0"
+pnpm = "12.28.0"
+
+[vars]
+# Stable block of 100 ports per worktree (20000..64900), derived from the path.
+port_base = "{{ get_random(start=200, end=650, seed=config_root) * 100 }}"
+wt_id = "{{ config_root | hash(len=8) }}"
+
+[env]
+_.path = ["{{ config_root }}/node_modules/.bin"]
+DEV_PORT = "{{ vars.port_base | int + 73 }}"
+PREVIEW_PORT = "{{ vars.port_base | int + 74 }}"
+CONTAINER_PORT = "{{ vars.port_base | int + 80 }}"
+CONTAINER_ENGINE = "podman"
+IMAGE_NAME = "localhost/swiss-developers-knife"
+IMAGE_TAG = "dev-{{ vars.wt_id }}"
+CONTAINER_NAME = "swiss-developers-knife-{{ vars.wt_id }}"
+
+[tasks.install]
+description = "Install JS dependencies with pnpm"
+run = "pnpm install"
+sources = ["package.json", "pnpm-lock.yaml"]
+outputs = ["node_modules/.pnpm/lock.yaml"]
+
+[tasks.dev]
+description = "Start the Vite dev server on $DEV_PORT"
+depends = ["install"]
+run = "pnpm dev"
+
+[tasks.build]
+description = "Type-check and build to dist/"
+depends = ["install"]
+run = "pnpm build"
+
+[tasks.preview]
+description = "Preview the production build on $PREVIEW_PORT"
+depends = ["build"]
+run = "pnpm preview"
+
+[tasks.lint]
+description = "Biome check (no writes)"
+depends = ["install"]
+run = "pnpm lint"
+
+[tasks.check]
+description = "Biome check with auto-fix"
+depends = ["install"]
+run = "pnpm check"
+
+[tasks.format]
+description = "Biome format (write)"
+depends = ["install"]
+run = "pnpm format"
+
+[tasks.ci]
+description = "Run lint and build (same as CI)"
+depends = ["lint", "build"]
+
+[tasks."container:build"]
+description = "Build the nginx container image"
+depends = ["build"]
+run = "$CONTAINER_ENGINE build -f Containerfile -t $IMAGE_NAME:$IMAGE_TAG ."
+
+[tasks."container:up"]
+description = "Run the container on $CONTAINER_PORT"
+depends = ["container:build"]
+run = """
+$CONTAINER_ENGINE rm -f $CONTAINER_NAME >/dev/null 2>&1 || true
+$CONTAINER_ENGINE run -d --name $CONTAINER_NAME -p 127.0.0.1:$CONTAINER_PORT:80 $IMAGE_NAME:$IMAGE_TAG
+echo "Container: http://127.0.0.1:$CONTAINER_PORT/"
+"""
+
+[tasks."container:down"]
+description = "Stop and remove the container"
+run = "$CONTAINER_ENGINE rm -f $CONTAINER_NAME"
+
+[tasks."container:logs"]
+description = "Follow the container logs"
+run = "$CONTAINER_ENGINE logs -f $CONTAINER_NAME"
+
+[tasks.ports]
+description = "Show the URLs for this worktree"
+run = """
+echo "dev:       http://localhost:$DEV_PORT/"
+echo "preview:   http://localhost:$PREVIEW_PORT/"
+echo "container: http://127.0.0.1:$CONTAINER_PORT/"
+"""
+
+[tasks."words:verify"]
+description = "Verify Serbian words (extra args are passed through)"
+depends = ["install"]
+run = "node scripts/verify-sr-words.ts"
