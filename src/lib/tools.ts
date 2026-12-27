@@ -1,5 +1,6 @@
 import {
   ArrowLeftRight,
+  BatteryCharging,
   Binary,
   Calculator,
   CalendarClock,
@@ -108,6 +109,11 @@ const VcardTool = lazy(() =>
 const ElectricityCostTool = lazy(() =>
   import('@/pages/tools/electricity-cost').then((m) => ({
     default: m.ElectricityCostTool,
+  })),
+)
+const ChargeLimitTool = lazy(() =>
+  import('@/pages/tools/charge-limit').then((m) => ({
+    default: m.ChargeLimitTool,
   })),
 )
 
@@ -300,5 +306,14 @@ export const tools: Tool[] = [
     description: 'Estimate device energy use and cost at Serbian EPS prices.',
     icon: Zap,
     component: ElectricityCostTool,
+  },
+  {
+    id: 'charge-limit',
+    name: 'Charge Limit',
+    path: '/tools/charge-limit',
+    description:
+      'Generate commands to set laptop battery charge levels on Linux.',
+    icon: BatteryCharging,
+    component: ChargeLimitTool,
   },
 ]

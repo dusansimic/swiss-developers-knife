@@ -106,4 +106,10 @@ export const tools = [
     path: '/tools/electricity-cost',
     heading: 'Electricity Cost',
   },
+  {
+    id: 'charge-limit',
+    name: 'Charge Limit',
+    path: '/tools/charge-limit',
+    heading: 'Charge Limit',
+  },
 ] as const

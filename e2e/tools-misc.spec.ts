@@ -402,3 +402,43 @@ test.describe('Electricity cost', () => {
     await expect(page.getByLabel('Zone')).toContainText('Blue')
   })
 })
+
+test.describe('Charge limit', () => {
+  test('set levels and copy the commands', async ({ page }) => {
+    await page.goto('/tools/charge-limit')
+    await page.getByLabel('Start below (%)').fill('60')
+    await page.getByLabel('Stop at (%)').fill('85')
+    const commands = page.getByRole('tabpanel').locator('pre')
+    await expect(commands).toContainText('CHARGE_LIMIT=60,85')
+    await page.getByRole('button', { name: 'Copy commands' }).click()
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+      await commands.textContent(),
+    )
+  })
+
+  test('stop only', async ({ page }) => {
+    await page.goto('/tools/charge-limit')
+    await selectOption(page, 'Levels', 'Stop only')
+    await expect(page.getByLabel('Start below (%)')).toHaveCount(0)
+    await expect(page.getByRole('tabpanel')).toContainText('CHARGE_LIMIT=_,80')
+  })
+
+  test('invalid name shows the error and no commands', async ({ page }) => {
+    await page.goto('/tools/charge-limit')
+    await page.getByLabel('Battery').fill('BAT0; rm -rf /')
+    await expect(page.getByText(/in the battery name/)).toBeVisible()
+    await expect(page.getByRole('tabpanel').locator('pre')).toHaveCount(0)
+  })
+
+  test('does not scroll sideways on a phone', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 800 })
+    await page.goto('/tools/charge-limit')
+    await expect(page.getByRole('tabpanel').locator('pre')).toBeVisible()
+    const overflow = await page.evaluate(() =>
+      [document.documentElement, document.querySelector('main')].map((el) =>
+        el ? el.scrollWidth - el.clientWidth : 0,
+      ),
+    )
+    expect(overflow).toEqual([0, 0])
+  })
+})
